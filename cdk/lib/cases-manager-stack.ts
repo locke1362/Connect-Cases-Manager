@@ -58,6 +58,7 @@ export class CasesManagerStack extends cdk.Stack {
     // ═══ API GATEWAY (HTTP API) ═══
     const httpApi = new apigwv2.HttpApi(this, 'CasesHttpApi', {
       apiName: 'connect-cases-manager-api',
+      description: 'API proxy for Amazon Connect Cases Manager - routes requests to Lambda for SearchCases and DeleteCase operations',
       corsPreflight: {
         allowOrigins: ['*'],
         allowMethods: [

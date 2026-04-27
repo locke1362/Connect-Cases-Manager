@@ -160,6 +160,7 @@ Resources:
     Type: AWS::ApiGatewayV2::Api
     Properties:
       Name: !Sub '${ProjectName}-api'
+      Description: API proxy for Amazon Connect Cases Manager - routes requests to Lambda for SearchCases and DeleteCase operations
       ProtocolType: HTTP
       CorsConfiguration:
         AllowOrigins:
