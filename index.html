@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amazon Connect Cases Manager</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Amazon Ember', 'Helvetica Neue', Roboto, Arial, sans-serif;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* ═══ LIGHT MODE ═══ */
+    body.light { background: #f2f3f3; color: #16191f; }
+    body.light .top-nav { background: #232f3e; }
+    body.light .card { background: #fff; border: 1px solid #eaeded; }
+    body.light .input-field,
+    body.light .select-field { background: #fff; border: 1px solid #aab7b8; color: #16191f; }
+    body.light .table-header { background: #fafafa; border-bottom: 2px solid #eaeded; }
+    body.light .table-row { border-bottom: 1px solid #eaeded; }
+    body.light .table-row:hover { background: #f7f7f7; }
+    body.light .badge { background: #f2f3f3; color: #16191f; }
+    body.light .empty-state { color: #687078; }
+    body.light .status-open { background: #e6f2ff; color: #0073bb; }
+    body.light .status-closed { background: #f2f2f2; color: #687078; }
+    body.light .status-pending { background: #fff8e1; color: #b8860b; }
+    body.light .modal { background: #fff; }
+    body.light .btn-secondary { border: 1px solid #aab7b8; color: #16191f; }
+    body.light .btn-secondary:hover { background: #f2f3f3; }
+    body.light .info-bar { background: #f0f4ff; border: 1px solid #d0e0f0; color: #0972d3; }
+    body.light .config-hint { color: #687078; }
+
+    /* ═══ DARK MODE ═══ */
+    body.dark { background: #0f1b2a; color: #d1d5db; }
+    body.dark .top-nav { background: #1a2332; }
+    body.dark .card { background: #192534; border: 1px solid #2a3f54; }
+    body.dark .input-field,
+    body.dark .select-field { background: #1a2332; border: 1px solid #2a3f54; color: #d1d5db; }
+    body.dark .table-header { background: #1a2332; border-bottom: 2px solid #2a3f54; }
+    body.dark .table-row { border-bottom: 1px solid #2a3f54; }
+    body.dark .table-row:hover { background: #1e2d3d; }
+    body.dark .badge { background: #2a3f54; color: #d1d5db; }
+    body.dark .empty-state { color: #8d9baa; }
+    body.dark .status-open { background: #0d2740; color: #539fe5; }
+    body.dark .status-closed { background: #1a2332; color: #8d9baa; }
+    body.dark .status-pending { background: #2a2000; color: #e0c040; }
+    body.dark .modal { background: #192534; }
+    body.dark .btn-secondary { border: 1px solid #2a3f54; color: #d1d5db; }
+    body.dark .btn-secondary:hover { background: #1a2332; }
+    body.dark .info-bar { background: #0d2740; border: 1px solid #2a3f54; color: #539fe5; }
+    body.dark .config-hint { color: #8d9baa; }
+
+    /* ═══ TOP NAV ═══ */
+    .top-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; height: 48px; color: #fff;
+    }
+    .top-nav h1 { font-size: 16px; font-weight: 700; }
+    .toggle-container { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #d5dbdb; }
+    .toggle-switch { position: relative; width: 44px; height: 22px; cursor: pointer; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; inset: 0; background: #545b64;
+      border-radius: 22px; transition: 0.3s;
+    }
+    .toggle-slider::before {
+      content: ''; position: absolute; height: 16px; width: 16px;
+      left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.3s;
+    }
+    .toggle-switch input:checked + .toggle-slider { background: #0972d3; }
+    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(22px); }
+
+    /* ═══ LAYOUT ═══ */
+    .container { max-width: 1280px; margin: 0 auto; padding: 24px; }
+    .card { border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    /* ═══ FORM ═══ */
+    .search-section { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 13px; font-weight: 600; }
+    .input-field, .select-field {
+      padding: 8px 12px; border-radius: 8px; font-size: 14px;
+      outline: none; transition: border-color 0.2s;
+    }
+    .input-field:focus, .select-field:focus {
+      border-color: #0972d3; box-shadow: 0 0 0 2px rgba(9,114,211,0.2);
+    }
+    .input-field.api-url { width: 520px; }
+
+    /* ═══ BUTTONS ═══ */
+    .btn {
+      padding: 8px 20px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      cursor: pointer; border: none; transition: all 0.15s;
+      display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .btn-primary { background: #0972d3; color: #fff; }
+    .btn-primary:hover { background: #065299; }
+    .btn-primary:disabled { background: #aab7b8; cursor: not-allowed; }
+    .btn-danger { background: #d91515; color: #fff; }
+    .btn-danger:hover { background: #b80000; }
+    .btn-danger:disabled { background: #aab7b8; cursor: not-allowed; }
+    .btn-icon { font-size: 15px; }
+    .btn-secondary {
+      padding: 8px 20px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      cursor: pointer; background: transparent; transition: all 0.15s;
+    }
+
+    /* ═══ TABLE ═══ */
+    .table-container { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .table-header th {
+      text-align: left; padding: 12px 16px; font-weight: 700;
+      font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .table-row td { padding: 10px 16px; vertical-align: middle; }
+    .table-row td:first-child { width: 44px; }
+    .checkbox-custom { width: 18px; height: 18px; cursor: pointer; accent-color: #0972d3; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .case-id-cell { font-family: 'SFMono-Regular', Consolas, monospace; font-size: 12px; }
+
+    /* ═══ STATUS BAR ═══ */
+    .status-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; flex-wrap: wrap; gap: 12px;
+    }
+    .case-count { font-size: 14px; font-weight: 600; }
+
+    /* ═══ INFO BAR ═══ */
+    .info-bar { padding: 10px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
+
+    /* ═══ EMPTY STATE ═══ */
+    .empty-state { text-align: center; padding: 48px 24px; font-size: 15px; }
+    .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+
+    /* ═══ SPINNER ═══ */
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+      border-radius: 50%; animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ═══ TOAST ═══ */
+    .toast-container { position: fixed; top: 60px; right: 24px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      padding: 12px 20px; border-radius: 8px; font-size: 14px; font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15); animation: slideIn 0.3s ease;
+      display: flex; align-items: center; gap: 8px; min-width: 280px;
+    }
+    .toast-success { background: #037f0c; color: #fff; }
+    .toast-error { background: #d91515; color: #fff; }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* ═══ MODAL ═══ */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      display: flex; align-items: center; justify-content: center; z-index: 999;
+    }
+    .modal { border-radius: 12px; padding: 28px; max-width: 440px; width: 90%; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+    .modal h3 { margin-bottom: 12px; font-size: 18px; }
+    .modal p { margin-bottom: 20px; font-size: 14px; line-height: 1.5; }
+    .modal-actions { display: flex; gap: 12px; justify-content: flex-end; }
+
+    /* ═══ PROGRESS ═══ */
+    .progress-bar-container { width: 100%; height: 4px; background: #eaeded; border-radius: 2px; margin-top: 8px; overflow: hidden; }
+    body.dark .progress-bar-container { background: #2a3f54; }
+    .progress-bar { height: 100%; background: #0972d3; border-radius: 2px; transition: width 0.3s; }
+  </style>
+</head>
+<body class="light">
+
+  <!-- ═══ TOP NAV ═══ -->
+  <div class="top-nav">
+    <h1>Amazon Connect Cases Manager</h1>
+    <div class="toggle-container">
+      <span>☀️</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="themeToggle" onchange="toggleTheme()" />
+        <span class="toggle-slider"></span>
+      </label>
+      <span>🌙</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <input type="hidden" id="apiUrlInput" value="{{API_GATEWAY_URL}}" />
+
+    <!-- ═══ RESULTS CARD ═══ -->
+    <div class="card">
+      <div class="status-bar">
+        <span class="case-count" id="caseCount">No cases loaded</span>
+        <div style="display:flex; gap:12px;">
+          <button class="btn btn-primary" id="searchBtn" onclick="searchCases()">
+            <span class="btn-icon">🔍</span> Search Cases
+          </button>
+          <button class="btn btn-danger" id="deleteBtn" onclick="confirmDelete()" disabled>
+            <span class="btn-icon">🗑️</span> Delete Selected (<span id="selectedCount">0</span>)
+          </button>
+        </div>
+      </div>
+      <div id="progressArea"></div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr class="table-header">
+              <th><input type="checkbox" class="checkbox-custom" id="selectAll" onchange="toggleSelectAll()" /></th>
+              <th>Reference #</th>
+              <th>Status</th>
+              <th>Title</th>
+              <th>Created</th>
+              <th>Last Updated</th>
+            </tr>
+          </thead>
+          <tbody id="caseTableBody">
+            <tr><td colspan="6" class="empty-state">
+              <div class="icon">📋</div>
+              Enter your API Gateway URL and click Search Cases.
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Delete confirmation modal -->
+  <div class="modal-overlay" id="deleteModal" style="display:none;">
+    <div class="modal">
+      <h3>⚠️ Confirm Deletion</h3>
+      <p id="deleteModalMsg"></p>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-danger" id="confirmDeleteBtn" onclick="executeDelete()">
+          <span class="btn-icon">🗑️</span> Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allCases = [];
+    let selectedCaseIds = new Set();
+
+    // Auto-search on load if the API URL was injected by the deploy script
+    window.addEventListener('DOMContentLoaded', () => {
+      const input = document.getElementById('apiUrlInput');
+      const url = input.value.trim();
+      if (url && !url.includes('{{')) {
+        searchCases();
+      }
+    });
+
+    // ═══ THEME ═══
+    function toggleTheme() {
+      document.body.className = document.getElementById('themeToggle').checked ? 'dark' : 'light';
+    }
+
+    // ═══ TOAST ═══
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      toast.textContent = (type === 'success' ? '✅ ' : '❌ ') + message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // ═══ API HELPER ═══
+    function getApiBase() {
+      const url = document.getElementById('apiUrlInput').value.trim().replace(/\/+$/, '');
+      if (!url) { showToast('Please enter your API Gateway URL.', 'error'); return null; }
+      return url;
+    }
+
+    async function apiCall(method, path, body) {
+      const base = getApiBase();
+      if (!base) return null;
+
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body) opts.body = JSON.stringify(body);
+
+      const resp = await fetch(`${base}${path}`, opts);
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.message || data.error || `HTTP ${resp.status}`);
+      return data;
+    }
+
+    // ═══ SEARCH ═══
+    async function searchCases() {
+      const btn = document.getElementById('searchBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Searching...';
+
+      try {
+        allCases = [];
+        let nextToken = null;
+
+        do {
+          const payload = { maxResults: 100 };
+          if (nextToken) payload.nextToken = nextToken;
+
+          const data = await apiCall('POST', '/cases/search', payload);
+          if (!data) { resetSearchBtn(); return; }
+
+          allCases = allCases.concat(data.cases || []);
+          nextToken = data.nextToken || null;
+
+          document.getElementById('caseCount').textContent = `Loading... ${allCases.length} case(s) so far`;
+        } while (nextToken);
+
+        selectedCaseIds.clear();
+        renderTable();
+        document.getElementById('caseCount').textContent =
+          `${allCases.length} case${allCases.length !== 1 ? 's' : ''} found`;
+        showToast(`Loaded ${allCases.length} case(s).`);
+      } catch (err) {
+        showToast(`Search failed — ${err.message}`, 'error');
+      } finally {
+        resetSearchBtn();
+      }
+    }
+
+    function resetSearchBtn() {
+      const btn = document.getElementById('searchBtn');
+      btn.disabled = false;
+      btn.innerHTML = '<span class="btn-icon">🔍</span> Search Cases';
+    }
+
+    // ═══ RENDER TABLE ═══
+    function renderTable() {
+      const tbody = document.getElementById('caseTableBody');
+
+      if (allCases.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">
+          <div class="icon">📭</div>No cases found for this domain.
+        </td></tr>`;
+        updateDeleteBtn();
+        return;
+      }
+
+      tbody.innerHTML = allCases.map(c => {
+        const caseId = c.caseId || '';
+        const fields = c.fields || [];
+
+        const getField = (id) => {
+          const f = fields.find(x => x.id === id);
+          if (!f) return '—';
+          const v = f.value;
+          return v?.stringValue || v?.booleanValue?.toString() || '—';
+        };
+
+        const title = getField('title');
+        const status = getField('status');
+        const refNumber = getField('reference_number');
+        const createdRaw = getField('created_datetime');
+        const modifiedRaw = getField('last_updated_datetime');
+        const created = createdRaw !== '—' ? new Date(createdRaw).toLocaleString() : '—';
+        const modified = modifiedRaw !== '—' ? new Date(modifiedRaw).toLocaleString() : '—';
+        const checked = selectedCaseIds.has(caseId) ? 'checked' : '';
+
+        let statusClass = 'status-pending';
+        const sl = status.toLowerCase();
+        if (sl.includes('open') || sl.includes('reopen')) statusClass = 'status-open';
+        else if (sl.includes('closed') || sl.includes('resolved')) statusClass = 'status-closed';
+
+        return `<tr class="table-row">
+          <td><input type="checkbox" class="checkbox-custom" ${checked} onchange="toggleCase('${caseId}')" /></td>
+          <td class="case-id-cell">${refNumber}</td>
+          <td><span class="badge ${statusClass}">${status}</span></td>
+          <td>${escapeHtml(title)}</td>
+          <td>${created}</td>
+          <td>${modified}</td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('selectAll').checked =
+        selectedCaseIds.size === allCases.length && allCases.length > 0;
+      updateDeleteBtn();
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // ═══ SELECTION ═══
+    function toggleCase(caseId) {
+      if (selectedCaseIds.has(caseId)) selectedCaseIds.delete(caseId);
+      else selectedCaseIds.add(caseId);
+      document.getElementById('selectAll').checked = selectedCaseIds.size === allCases.length;
+      updateDeleteBtn();
+    }
+
+    function toggleSelectAll() {
+      const checked = document.getElementById('selectAll').checked;
+      selectedCaseIds.clear();
+      if (checked) allCases.forEach(c => selectedCaseIds.add(c.caseId));
+      renderTable();
+    }
+
+    function updateDeleteBtn() {
+      const count = selectedCaseIds.size;
+      document.getElementById('selectedCount').textContent = count;
+      document.getElementById('deleteBtn').disabled = count === 0;
+    }
+
+    // ═══ DELETE ═══
+    function confirmDelete() {
+      const count = selectedCaseIds.size;
+      document.getElementById('deleteModalMsg').textContent =
+        `Are you sure you want to permanently delete ${count} case(s)? This action cannot be undone.`;
+      document.getElementById('deleteModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('deleteModal').style.display = 'none';
+    }
+
+    async function executeDelete() {
+      const btn = document.getElementById('confirmDeleteBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Deleting...';
+
+      const ids = [...selectedCaseIds];
+      let successCount = 0;
+      let failCount = 0;
+
+      const progressArea = document.getElementById('progressArea');
+      progressArea.innerHTML = `
+        <div class="info-bar">Deleting 0 / ${ids.length}...
+          <div class="progress-bar-container"><div class="progress-bar" id="deleteProgress" style="width:0%"></div></div>
+        </div>`;
+
+      for (let i = 0; i < ids.length; i++) {
+        try {
+          await apiCall('DELETE', `/cases/${ids[i]}`, null);
+          successCount++;
+        } catch (err) {
+          failCount++;
+          showToast(`Failed: ${ids[i].substring(0, 8)}… — ${err.message}`, 'error');
+        }
+        const pct = Math.round(((i + 1) / ids.length) * 100);
+        const bar = document.getElementById('deleteProgress');
+        if (bar) bar.style.width = pct + '%';
+        progressArea.querySelector('.info-bar').childNodes[0].textContent =
+          `Deleting ${i + 1} / ${ids.length}... `;
+      }
+
+      closeModal();
+      btn.disabled = false;
+      btn.innerHTML = '<span class="btn-icon">🗑️</span> Delete';
+      progressArea.innerHTML = '';
+
+      if (successCount > 0) showToast(`Successfully deleted ${successCount} case(s).`);
+      if (failCount > 0) showToast(`Failed to delete ${failCount} case(s).`, 'error');
+
+      await searchCases();
+    }
+  </script>
+</body>
+</html>

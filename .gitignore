@@ -1,0 +1,8 @@
+.aws-sam/
+cdk/node_modules/
+cdk/cdk.out/
+cdk/cdk-outputs.json
+*.js
+!cdk/cdk.json
+*.d.ts
+node_modules/
