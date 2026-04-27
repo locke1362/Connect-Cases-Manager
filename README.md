@@ -73,7 +73,7 @@ chmod +x deploy.sh
 ./deploy.sh
 ```
 
-### Manual - SAM CLI
+### Manual - SAM CLI (Linux/Mac)
 
 ```bash
 sam build --template-file cloudformation/template.yaml --build-dir .aws-sam/build
@@ -87,13 +87,37 @@ sam deploy \
   --resolve-s3
 ```
 
-### Manual - CDK
+### Manual - SAM CLI (Windows PowerShell)
+
+```powershell
+sam build --template-file cloudformation/template.yaml --build-dir .aws-sam/build
+
+sam deploy `
+  --template-file .aws-sam/build/template.yaml `
+  --stack-name connect-cases-manager `
+  --region <your-region> `
+  --capabilities CAPABILITY_NAMED_IAM `
+  --parameter-overrides "CasesDomainId=<your-domain-id>" `
+  --resolve-s3
+```
+
+### Manual - CDK (Linux/Mac)
 
 ```bash
 cd cdk
 npm install
 npx cdk bootstrap   # first time only
 npx cdk deploy -c casesDomainId=<your-domain-id>
+```
+
+### Manual - CDK (Windows PowerShell)
+
+```powershell
+Push-Location cdk
+npm install
+npx cdk bootstrap   # first time only
+npx cdk deploy -c "casesDomainId=<your-domain-id>"
+Pop-Location
 ```
 
 ## After Deployment
@@ -107,13 +131,24 @@ Use the CloudFront `SiteURL` as the third-party app source in your Connect agent
 
 ## Teardown
 
-**SAM / CloudFormation:**
+**SAM / CloudFormation (Linux/Mac):**
 ```bash
 aws s3 rm s3://<bucket-name> --recursive
 aws cloudformation delete-stack --stack-name connect-cases-manager --region <your-region>
 ```
 
-**CDK:**
+**SAM / CloudFormation (Windows PowerShell):**
+```powershell
+aws s3 rm s3://<bucket-name> --recursive
+aws cloudformation delete-stack --stack-name connect-cases-manager --region <your-region>
+```
+
+**CDK (Linux/Mac):**
 ```bash
 cd cdk && npx cdk destroy
+```
+
+**CDK (Windows PowerShell):**
+```powershell
+Push-Location cdk; npx cdk destroy; Pop-Location
 ```
